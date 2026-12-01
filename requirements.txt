@@ -13,3 +13,14 @@ python-dotenv>=1.0.1
 
 # Google Gemini API
 google-genai>=1.0.0
+
+# LLM, Language Detection & Voice Integration (Phase 6)
+groq>=1.0.0
+langdetect>=1.0.9
+requests>=2.31.0
+
+# FastAPI & Firebase Admin Backend
+fastapi>=0.115.0
+uvicorn>=0.32.0
+python-multipart>=0.0.12
+firebase-admin>=6.6.0

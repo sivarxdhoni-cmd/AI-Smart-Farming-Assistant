@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasNoPasswordField(data) {
+      return !('password' in data) && !('passwordHash' in data);
+    }
+
+    function isValidLanguage(lang) {
+      return lang in ['English', 'Tamil', 'Hindi', 'Kannada'];
+    }
+
+    // User profile document: users/{uid}
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && hasNoPasswordField(request.resource.data)
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() > 0
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
+        && isValidLanguage(request.resource.data.preferredLanguage);
+
+      allow update: if isOwner(userId)
+        && hasNoPasswordField(request.resource.data)
+        && (!('preferredLanguage' in request.resource.data) || isValidLanguage(request.resource.data.preferredLanguage));
+
+      allow delete: if false;
+
+      // User conversations: users/{uid}/conversations/{conversationId}
+      match /conversations/{conversationId} {
+        allow read, write: if isOwner(userId);
+
+        // Conversation messages: users/{uid}/conversations/{conversationId}/messages/{messageId}
+        match /messages/{messageId} {
+          allow read: if isOwner(userId);
+          allow create, update: if isOwner(userId)
+            && request.resource.data.role in ['user', 'assistant']
+            && request.resource.data.content is string
+            && request.resource.data.content.size() > 0;
+          allow delete: if isOwner(userId);
+        }
+      }
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

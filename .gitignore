@@ -4,8 +4,15 @@ __pycache__/
 .ven/
 venv/
 .env
+*firebase-adminsdk*.json
+serviceAccountKey.json
 chroma_db/
+audio_outputs/
 .pytest_cache/
 .DS_Store
 .vscode/
 .idea/
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+frontend/.env
